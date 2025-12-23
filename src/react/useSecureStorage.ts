@@ -13,7 +13,7 @@ function useSecureStorageHook<T>(
   key: string, 
   initialValue: T | (() => T), 
   storageType: StorageType = 'localStorage'
-): [T, (value: T) => void] {
+): [T, (value: T | ((val: T) => T)) => void] {
   
   const storage: SecureStorageCore = storageType === 'localStorage' ? secureLocalStorage : secureSessionStorage;
 
@@ -101,10 +101,10 @@ function useSecureStorageHook<T>(
   return [storedValue, setValue];
 }
 
-export function useSecureLocalStorage<T>(key: string, initialValue: T): [T, (value: T) => void] {
+export function useSecureLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
   return useSecureStorageHook<T>(key, initialValue, 'localStorage');
 }
 
-export function useSecureSessionStorage<T>(key: string, initialValue: T): [T, (value: T) => void] {
+export function useSecureSessionStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
   return useSecureStorageHook<T>(key, initialValue, 'sessionStorage');
 }
