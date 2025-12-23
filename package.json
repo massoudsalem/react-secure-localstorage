@@ -1,0 +1,42 @@
+{
+  "name": "react-secure-localstorage",
+  "version": "0.0.1",
+  "description": "A secure, encrypted wrapper for localStorage and sessionStorage with React hooks support",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --external react",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "react",
+    "localstorage",
+    "sessionstorage",
+    "encryption",
+    "secure",
+    "storage",
+    "hook"
+  ],
+  "author": "Mohammed Massoud",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.0",
+    "@types/node": "^20.0.0",
+    "@types/react": "^19.2.7",
+    "react": "^19.2.3",
+    "tsup": "^8.3.5",
+    "typescript": "^5.0.0"
+  }
+}
