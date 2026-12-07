@@ -1,17 +1,19 @@
-import { EncryptionUtils } from './encryption';
+import { EncryptionUtils, PREFIX } from './encryption';
 
 type StorageType = 'localStorage' | 'sessionStorage';
 
 export class SecureStorageCore {
-  private storage: Storage | null;
   private type: StorageType;
 
   constructor(type: StorageType) {
     this.type = type;
+  }
+
+  private get storage(): Storage | null {
     try {
-      this.storage = typeof window !== 'undefined' ? window[type] : null;
+      return typeof window !== 'undefined' ? window[this.type] : null;
     } catch (e) {
-      this.storage = null;
+      return null;
     }
   }
 
@@ -51,9 +53,15 @@ export class SecureStorageCore {
   }
 
   clear(): void {
-    if (!this.storage) return;
+    const storage = this.storage;
+    if (!storage) return;
     try {
-      this.storage.clear();
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (k?.startsWith(PREFIX)) keysToRemove.push(k);
+      }
+      keysToRemove.forEach((k) => storage.removeItem(k));
       this.dispatchChange(null, null); // Clear event
     } catch (e) {
       console.error(`SecureStorage (${this.type}): clear error`, e);

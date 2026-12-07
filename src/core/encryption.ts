@@ -1,6 +1,6 @@
 import CryptoJS from 'crypto-js';
 
-const PREFIX = 'lsSecWrap_';
+export const PREFIX = 'lsSecWrap_';
 
 export class EncryptionUtils {
   private static _secretKey: string | null = null;

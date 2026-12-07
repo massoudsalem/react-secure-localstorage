@@ -51,7 +51,39 @@ describe('SecureStorageCore', () => {
     test('should clear storage', () => {
       secureLocalStorage.setItem('k1', 'v1');
       secureLocalStorage.clear();
-      expect(localStorage.clear).toHaveBeenCalled();
+      expect(secureLocalStorage.getItem('k1')).toBeNull();
+      expect(localStorage.clear).not.toHaveBeenCalled();
+    });
+
+    test('should only clear keys written through the wrapper', () => {
+      localStorage.setItem('foreignKey', 'foreignValue');
+      secureLocalStorage.setItem('k1', 'v1');
+      secureLocalStorage.setItem('k2', 'v2');
+
+      secureLocalStorage.clear();
+
+      expect(secureLocalStorage.getItem('k1')).toBeNull();
+      expect(secureLocalStorage.getItem('k2')).toBeNull();
+      expect(localStorage.getItem('foreignKey')).toBe('foreignValue');
+    });
+
+    test('should resolve storage lazily on each access', () => {
+      const original = window.localStorage;
+      const replacement = {
+        getItem: jest.fn(() => null),
+        setItem: jest.fn(),
+        removeItem: jest.fn(),
+        clear: jest.fn(),
+        key: jest.fn(() => null),
+        length: 0,
+      };
+      Object.defineProperty(window, 'localStorage', { value: replacement, configurable: true });
+      try {
+        secureLocalStorage.setItem('lazy', 'v');
+        expect(replacement.setItem).toHaveBeenCalledTimes(1);
+      } finally {
+        Object.defineProperty(window, 'localStorage', { value: original, configurable: true });
+      }
     });
 
     test('should retrieve key by index', () => {
